@@ -1,0 +1,1 @@
+<Project><PropertyGroup><Out Condition="'$(Out)' == ''">$(MSBuildThisFileDirectory)artifacts</Out><BaseIntermediateOutputPath>$(Out)/obj/server/</BaseIntermediateOutputPath></PropertyGroup></Project>

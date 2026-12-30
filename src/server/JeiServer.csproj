@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RuntimeDir Condition="'$(RuntimeDir)' == ''">$(SPT_RUNTIME)</RuntimeDir>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>xicarus-JEI-Server</AssemblyName>
+    <AboutText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../core/About.cs'))</AboutText>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($(AboutText),'Version = .([0-9.]+)').Groups[1].Value)</Version>
+    <FileVersion>$(Version)</FileVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <OutputPath>$(Out)/server/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../core/Links.cs;../core/Prices.cs;../core/Entry.cs;../core/Text.cs;../core/EditorList.cs;../core/PresetNodes.cs;../core/About.cs;../core/Reasons.cs" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="SPTarkov.Server.Core"><HintPath>$(RuntimeDir)/SPTarkov.Server.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SPTarkov.DI"><HintPath>$(RuntimeDir)/SPTarkov.DI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SPTarkov.Common"><HintPath>$(RuntimeDir)/SPTarkov.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SemanticVersioning"><HintPath>$(RuntimeDir)/SemanticVersioning.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
