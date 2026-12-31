@@ -342,9 +342,10 @@ internal sealed partial class StashPlan(
 
     sealed class Space(int width, int height)
     {
-        readonly bool[, ] occupied = width > 0 && height > 0 && width <= 1024 && height <= 4096 && (long)width * height <= 1048576
+        internal const int MaxCells = 1048576;
+        readonly bool[, ] occupied = width > 0 && height > 0 && (long)width * height <= MaxCells
             ? new bool[height, width]
-            : throw Fault("Invalid grid size");
+            : throw Fault($"Invalid grid size {width} x {height}");
         internal bool Fits(int x, int y, int w, int h, bool vertical, bool mark)
         {
             if (vertical)
@@ -401,6 +402,20 @@ internal sealed partial class StashPlan(
         }
     }
 
+    // Mods make the stash as tall as they like, some by many thousand rows. The board only has to reach past the lowest
+    // item and the wanted place, the rest below is empty anyway.
+    static int Rows(int width, int height, IEnumerable<Item> inside, StashWish w)
+    {
+        const int usual = 4096, spare = 256;
+        if (width < 1 || height <= usual)
+            return height;
+        long lowest = w.Y ?? 0;
+        foreach (var item in inside)
+            if (item.Location?.Value is ItemLocation { Y: int y })
+                lowest = Math.Max(lowest, y);
+        return (int)Math.Min(Math.Min(height, Math.Max(usual, lowest + spare)), Math.Max(1, Space.MaxCells / width));
+    }
+
     void Occupy(Space board, Item item, InventoryItemHash all)
     {
         if (templates.TryGetValue(item.Template, out var templateItem)
@@ -426,13 +441,12 @@ internal sealed partial class StashPlan(
     void Place(PmcData pmc, MongoId stash, StashWish w)
     {
         var size = sizes.Stash(pmc);
-        var board = new Space(size.Width, size.Height);
+        var inside = existing.Values.Where(x => x.ParentId == stash.ToString() && x.SlotId == "hideout").ToList();
+        var rows = Rows(size.Width, size.Height, inside, w);
+        var board = new Space(size.Width, rows);
         var byId = existing.Values.GetInventoryItemHash();
-        foreach (var current in existing.Values.Where(x => x.ParentId == stash.ToString()))
-        {
-            if (current.SlotId == "hideout")
-                Occupy(board, current, byId);
-        }
+        foreach (var current in inside)
+            Occupy(board, current, byId);
 
         var root = Added[0];
         var(wide, high) = sizes.Of(root.Template, root.Id, Added);
@@ -458,7 +472,7 @@ internal sealed partial class StashPlan(
                 return;
         }
         else
-            for (int y = 0; y < size.Height; y++)
+            for (int y = 0; y < rows; y++)
                 for (int x = 0; x < size.Width; x++)
                     if (Put(x, y, w.Rotate) || (wide != high && Put(x, y, !w.Rotate)))
                         return;

@@ -27,7 +27,7 @@ The build is deterministic. With the SDK version above and SPT 5.0.0 it gives th
 | File | SHA-256 of 1.0.1 |
 |---|---|
 | `xicarus-JEI.dll` | `6ef90040c747ff0e42490c770b18fbb940467e8ec3ee75d0346dbe5da84c34f9` |
-| `xicarus-JEI-Server.dll` | `0a2c21e195911027439be90147f87ed2f909ccfe7f88dfe6bedf035b5bebc4f6` |
+| `xicarus-JEI-Server.dll` | `594ab7f4f956ec283293d3b90b8e32214e43794215a155e9c35f0c87910a6e6e` |
 
 ## Bugs
 

@@ -170,7 +170,8 @@ internal sealed partial class StashPlan
         }
 
         (int Width, int Height)? size = address == stash ? sizes.Stash(pmc) : null;
-        var space = new Space(size?.Width ?? g.CellsH ?? 0, size?.Height ?? g.CellsV ?? 0);
+        var across = size?.Width ?? g.CellsH ?? 0;
+        var space = new Space(across, Rows(across, size?.Height ?? g.CellsV ?? 0, inside, w));
         var inventory = existing.Values.GetInventoryItemHash();
         foreach (var item in inside)
             Occupy(space, item, inventory);
